@@ -614,3 +614,42 @@ Step 10 → UI improvement
 Step 11 → Testing
 Step 12 → Report + PPT + Viva
 ```
+# 1. Download the model
+
+## Run:
+```
+ollama pull llama3.2:3b
+```
+## Wait until the download finishes.
+
+## Then check:
+```
+ollama list
+```
+## You should see llama3.2:3b.
+# 2. Test the model
+
+## Run:
+```
+ollama run llama3.2:3b
+```
+## Then type:
+```
+Explain fever in simple language.
+```
+## You should receive an AI-generated response.
+
+## To exit:
+```
+/bye
+```
+# 3. Install the Python package
+
+## With (venv) active:
+```
+pip install ollama
+```
+## Then verify:
+```
+pip show ollama
+```
