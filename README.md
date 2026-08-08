@@ -575,3 +575,42 @@ venv\Scripts\activate
 ```
 (venv) PS C:\...\AI-Healthcare-Diagnosis-Assistant>
 ```
+# Step 5 — Install the initial packages
+
+## Run:
+```
+pip install fastapi uvicorn jinja2 python-multipart python-dotenv mysql-connector-python
+```
+# Step 7 — Save installed packages
+
+## Run:
+```
+pip freeze > requirements.txt
+```
+## Then start the server:
+```
+uvicorn main:app --reload
+```
+## You should see something similar to:
+```
+Uvicorn running on http://127.0.0.1:8000
+```
+## Open:
+```
+http://127.0.0.1:8000
+```
+## Our development sequence will be:
+```
+Step 1  → Environment + FastAPI       ← WE ARE HERE
+Step 2  → Project configuration
+Step 3  → Frontend
+Step 4  → Symptom assessment
+Step 5  → Free AI integration
+Step 6  → AI chatbot
+Step 7  → MySQL
+Step 8  → Assessment history
+Step 9  → Validation + safety
+Step 10 → UI improvement
+Step 11 → Testing
+Step 12 → Report + PPT + Viva
+```
