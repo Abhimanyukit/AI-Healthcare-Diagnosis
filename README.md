@@ -1,326 +1,249 @@
-Detailed Project Plan
+Updated Project Plan
+AI-Powered Healthcare Diagnosis Assistant
 1. Project Objective
 
-The objective is to develop a web-based healthcare assistant that can:
+Build a web-based healthcare assistant that uses a free/pretrained Generative AI model to provide preliminary symptom-related information through a conversational interface.
 
-Accept symptoms from a user.
-Use a Machine Learning model to predict a possible health condition.
-Display prediction probability/confidence.
-Explain the predicted condition in simple language.
-Provide general health information through an AI chatbot.
-Store previous predictions in MySQL.
-Provide appropriate safety warnings and recommend professional medical consultation.
+The application will allow users to:
 
-Important: This is an educational project. It should not claim to provide a definitive medical diagnosis or replace a doctor.
+Enter their symptoms.
+Provide basic information such as age and gender if needed.
+Receive an AI-generated preliminary assessment.
+Get general information about possible conditions.
+Ask follow-up healthcare questions through a chatbot.
+Save and view previous assessments.
+Access important healthcare safety/disclaimer information.
 
-2. Overall Architecture
-                       USER
-                         │
-                         ▼
-              ┌─────────────────────┐
-              │   Web Interface     │
-              │ HTML/CSS/JavaScript │
-              └──────────┬──────────┘
-                         │
-                         ▼
-                  ┌─────────────┐
-                  │   FastAPI   │
-                  │   Backend   │
-                  └──────┬──────┘
-                         │
-             ┌───────────┼────────────┐
-             │           │            │
-             ▼           ▼            ▼
-        ML Prediction  AI Chatbot   Database
-             │           │            │
-             ▼           ▼            ▼
-        Random Forest  Free LLM      MySQL
-             │           │
-             └─────┬─────┘
-                   ▼
-              Final Response
-                   │
-                   ▼
-                 USER
-3. Main Modules
+Important: The application will be an educational prototype and should not claim to provide a confirmed medical diagnosis or replace a qualified healthcare professional.
 
-We'll divide the project into 7 major modules.
+2. Technology Stack
+Component	Technology
+Frontend	HTML5
+Styling	CSS3
+Client-side logic	JavaScript
+Backend	FastAPI
+Server	Uvicorn
+Generative AI	Free/pretrained AI model/API
+Database	MySQL
+Configuration	Python-dotenv
+API communication	REST + JSON
+Model training	None
+ML training dataset	Not required
+3. Main Architecture
+                    USER
+                      │
+                      ▼
+          ┌─────────────────────┐
+          │ HTML/CSS/JavaScript │
+          └──────────┬──────────┘
+                     │
+                     ▼
+              ┌─────────────┐
+              │   FastAPI   │
+              │   Backend   │
+              └──────┬──────┘
+                     │
+          ┌──────────┴──────────┐
+          │                     │
+          ▼                     ▼
+   Generative AI            MySQL
+      Service              Database
+          │                     │
+          ▼                     ▼
+   AI Assessment          Assessment History
+          │                     │
+          └──────────┬──────────┘
+                     ▼
+                   USER
+4. Core Modules
+Module 1 — Home Page
 
-Module 1 — User Interface
+The home page will introduce the project.
 
-The website will contain:
+It will contain:
 
-Home page
-Symptom selection
-Patient information form
-Prediction page
-Result page
-Chatbot
-History page
-About/Disclaimer page
+Project name
+Short description
+"Start Assessment" button
+"AI Chatbot" button
+Disclaimer
+Navigation menu
 
 Example:
 
 ┌─────────────────────────────────────────┐
 │       AI HEALTHCARE ASSISTANT           │
-├─────────────────────────────────────────┤
 │                                         │
-│  Enter your symptoms                    │
+│  Your AI-powered health information     │
+│  assistant                              │
 │                                         │
-│  ☑ Fever                                │
-│  ☑ Headache                             │
-│  ☑ Cough                                │
-│  ☐ Fatigue                              │
-│  ☐ Nausea                               │
+│       [ Start Assessment ]              │
+│       [ Ask AI Assistant ]              │
 │                                         │
-│          [ Analyze Symptoms ]            │
-│                                         │
+│  ⚠ For educational purposes only.       │
 └─────────────────────────────────────────┘
-4. Module 2 — Machine Learning Prediction
+5. Module 2 — Symptom Assessment
 
-This is the main AI/ML component.
-
-Input
-
-The user selects symptoms:
-
-Fever
-Headache
-Cough
-Fatigue
-
-The application converts them into numerical features.
-
-Example:
-
-Fever       → 1
-Headache    → 1
-Cough       → 1
-Fatigue     → 1
-Nausea      → 0
-Vomiting    → 0
-...
-
-Then:
-
-Symptom Vector
-       ↓
-Random Forest
-       ↓
-Possible Condition
-       ↓
-Probability
-Model
-
-We'll initially use:
-
-Random Forest Classifier
-
-Why?
-
-Easy to understand.
-Good for a college project.
-Works well with categorical/binary symptom data.
-Easy to train using Scikit-learn.
-Easy to explain in viva.
-5. Dataset
-
-We'll need a dataset containing:
-
-Symptoms → Disease/Condition
+The user will enter symptoms.
 
 For example:
 
-Fever	Cough	Headache	Fatigue	Condition
-1	1	1	1	Flu
-1	0	1	1	Viral Fever
-0	1	0	1	Common Cold
-1	1	0	0	Respiratory Infection
+Name: Arpita
+Age: 21
+Gender: Female
 
-We'll clean and prepare the dataset before training.
+Symptoms:
+☑ Fever
+☑ Headache
+☑ Cough
+☑ Fatigue
+☐ Vomiting
+☐ Nausea
 
-Dataset processing
-Raw Dataset
-     ↓
-Clean data
-     ↓
-Handle missing values
-     ↓
-Encode symptoms
-     ↓
-Split training/testing data
-     ↓
-Train model
-     ↓
-Evaluate model
-     ↓
-Save model
+The information will be sent to FastAPI.
 
-The trained model will be saved as something like:
+User
+ ↓
+Symptom Form
+ ↓
+JavaScript
+ ↓
+POST /assess
+ ↓
+FastAPI
+6. Module 3 — Generative AI Service
 
-diagnosis_model.pkl
-6. Module 3 — FastAPI Backend
+This is the main AI component.
 
-FastAPI will connect everything.
-
-Our backend will contain APIs such as:
-
-GET /
-
-Returns the main website.
-
-POST /predict
-
-Receives symptoms and returns the ML prediction.
-
-POST /chat
-
-Receives a chatbot question and sends it to the Generative AI model.
-
-POST /history
-
-Saves prediction history.
-
-GET /history
-
-Retrieves previous predictions.
-
-7. Module 4 — Generative AI Chatbot
-
-This will make the project more impressive.
-
-We will not train an LLM.
+We will not train an AI model.
 
 Instead:
 
-User Question
+User symptoms
       ↓
 FastAPI
       ↓
-Free Generative AI API
+AI Service
       ↓
-Pretrained LLM
+Free/pretrained AI model
       ↓
-Answer
+AI response
       ↓
-Chatbot UI
+FastAPI
+      ↓
+Website
 
-For example:
+The AI can generate:
+
+Possible explanations
+General information
+Common associated symptoms
+General precautionary information
+Questions the user may want to discuss with a doctor
+Example
+
+User enters:
+
+Fever, cough and headache
+
+The AI could respond with:
+
+These symptoms can occur with several conditions, including common respiratory infections. The symptoms alone are not sufficient to establish a diagnosis. Consider consulting a healthcare professional, especially if symptoms are severe or persistent.
+
+7. Module 4 — AI Chatbot
+
+The chatbot will allow users to ask general questions.
+
+Example:
 
 User:
+What are common symptoms of dehydration?
 
-What are common symptoms of flu?
+AI:
+Common signs can include thirst, dry mouth,
+dark urine, tiredness and dizziness...
 
-AI Assistant:
+The chatbot will communicate through:
 
-Common symptoms can include fever, cough, fatigue, headache, and body aches. If symptoms are severe or persistent, consult a healthcare professional.
-
-Chatbot features
-
-The chatbot can answer:
-
-General health questions
-Symptom explanations
-Basic preventive information
-General lifestyle information
-Questions about the prediction result
-
-It should not provide dangerous medication instructions or claim certainty about a diagnosis.
-
+POST /chat
+Chat flow
+User
+ ↓
+Chatbot UI
+ ↓
+chatbot.js
+ ↓
+FastAPI /chat
+ ↓
+AI Service
+ ↓
+Generative AI
+ ↓
+Response
+ ↓
+Chatbot UI
 8. Module 5 — MySQL Database
 
-We'll use MySQL to demonstrate database integration.
+The database will store assessment history.
 
-Database
+Database:
+
 healthcare_db
-Table: users
 users
-----------------------
 id
 name
 age
 gender
 created_at
-Table: diagnosis_history
-diagnosis_history
-----------------------
+assessment_history
 id
 user_id
 symptoms
-prediction
-confidence
+ai_response
 created_at
+
+We should avoid storing unnecessary sensitive information.
+
+9. Module 6 — History
+
+The user will be able to see previous assessments.
 
 Example:
 
-Name	Symptoms	Prediction	Confidence
-Rahul	Fever, Cough	Flu	82%
-Priya	Headache, Fatigue	Viral Fever	76%
-
-For a college demo, we can keep the database simple and avoid collecting unnecessary sensitive medical information.
-
-9. Module 6 — Result Page
-
-After prediction, the user will see something like:
-
-┌─────────────────────────────────────┐
-│          ANALYSIS RESULT            │
-├─────────────────────────────────────┤
-│                                     │
-│ Possible Condition                  │
-│                                     │
-│          Common Flu                 │
-│                                     │
-│ Model Confidence                    │
-│          82%                        │
-│                                     │
-│ Entered Symptoms                    │
-│ • Fever                             │
-│ • Cough                             │
-│ • Headache                          │
-│                                     │
-│ [View Information] [Ask AI]         │
-│                                     │
-├─────────────────────────────────────┤
-│ ⚠ Educational prediction only.     │
-│ Consult a qualified doctor.         │
-└─────────────────────────────────────┘
-10. Module 7 — Diagnosis History
-
-Users can see previous predictions.
-
-Diagnosis History
+Assessment History
 
 ------------------------------------------------
-Date       Symptoms           Prediction
+Date          Symptoms
 ------------------------------------------------
-08/08/26   Fever, Cough       Flu
-07/08/26   Headache, Fatigue  Viral Fever
+08-Aug-2026   Fever, Cough, Headache
+07-Aug-2026   Fatigue, Headache
 ------------------------------------------------
 
-This demonstrates CRUD/database functionality in your project.
+Clicking an assessment can display its AI response.
 
-11. Project Folder Structure
+10. Module 7 — Safety & Disclaimer
 
-Our final structure will approximately be:
+This is especially important because the project is healthcare-related.
 
-AI-Healthcare-Diagnosis/
+Every assessment page should include something like:
+
+Important: This application provides general health information and an AI-generated preliminary assessment for educational purposes. It does not provide a definitive medical diagnosis and should not replace advice from a qualified healthcare professional.
+
+We will also handle potentially urgent situations carefully and encourage appropriate professional/emergency care rather than trying to make a definitive determination.
+
+11. Updated Folder Structure
+AI-Healthcare-Diagnosis-Assistant/
 │
 ├── main.py
-├── train_model.py
 ├── config.py
 ├── requirements.txt
+├── .env
+├── .gitignore
 ├── README.md
-│
-├── dataset/
-│   └── symptoms.csv
-│
-├── model/
-│   ├── diagnosis_model.pkl
-│   └── label_encoder.pkl
 │
 ├── templates/
 │   ├── index.html
+│   ├── assessment.html
 │   ├── result.html
 │   ├── chatbot.html
 │   ├── history.html
@@ -330,343 +253,325 @@ AI-Healthcare-Diagnosis/
 │   ├── css/
 │   │   └── style.css
 │   │
-│   └── js/
-│       ├── script.js
-│       └── chatbot.js
+│   ├── js/
+│   │   ├── script.js
+│   │   ├── assessment.js
+│   │   ├── chatbot.js
+│   │   └── history.js
+│   │
+│   └── images/
+│       └── logo.png
 │
-├── database/
-│   └── database.sql
+├── services/
+│   ├── ai_service.py
+│   └── database_service.py
 │
-└── utils/
-    ├── preprocessing.py
-    └── prediction.py
-12. Development Stages
+├── utils/
+│   ├── validation.py
+│   └── prompts.py
+│
+└── database/
+    └── database.sql
+12. FastAPI API Plan
+Endpoint	Method	Purpose
+/	GET	Home page
+/assessment	GET	Assessment page
+/assess	POST	Send symptoms to AI
+/chat	POST	Chat with AI
+/history	GET	Get previous assessments
+/history	POST	Save assessment
+/about	GET	About/disclaimer
 
-We won't build everything at once.
+FastAPI will also provide interactive API documentation through:
 
-🟢 Phase 1 — Environment Setup
+/docs
+13. Development Roadmap
 
-We'll install:
+We will develop the project in these phases.
+
+Phase 1 — Environment Setup
+
+Install:
 
 Python
 VS Code
 MySQL
 
-Then create a virtual environment.
-
-Install:
-
-fastapi
-uvicorn
-pandas
-numpy
-scikit-learn
-joblib
-mysql-connector-python
-jinja2
-python-multipart
-🟢 Phase 2 — Dataset
-
-We'll:
-
-Obtain a suitable educational symptom dataset.
-Inspect it.
-Clean it.
-Select useful features.
-Encode the data.
-Split it into training/testing sets.
-🟢 Phase 3 — ML Model
-
 Create:
 
-train_model.py
-
-We'll:
-
-Load Dataset
-     ↓
-Preprocess
-     ↓
-Train Random Forest
-     ↓
-Test Model
-     ↓
-Calculate Accuracy
-     ↓
-Save Model
-
-We'll also generate evaluation metrics such as:
-
-Accuracy
-Precision
-Recall
-F1-score
-Confusion matrix
-
-This is important for your college project report.
-
-🟢 Phase 4 — FastAPI
+Virtual Environment
+Phase 2 — FastAPI Setup
 
 Create:
 
 main.py
+requirements.txt
 
-We'll implement:
+Run the first FastAPI application.
 
-FastAPI application
-       ↓
-Routes
-       ↓
-ML model loading
-       ↓
-Prediction API
-
-We'll test the API using FastAPI's interactive documentation.
+Test:
 
 /docs
-🟢 Phase 5 — Frontend
+Phase 3 — Frontend
 
 Create:
 
 index.html
+assessment.html
+result.html
+chatbot.html
+history.html
+about.html
+
+Then add:
+
 style.css
-script.js
+Phase 4 — Symptom Assessment
 
-We'll make the UI modern and clean.
+Create the form:
 
-Pages:
-
-Home
-  ↓
-Symptom Checker
-  ↓
-Result
-  ↓
-AI Chatbot
-  ↓
-History
-  ↓
-About
-🟢 Phase 6 — Connect Frontend + FastAPI
-
-The JavaScript frontend will send:
-
-POST /predict
-
-Example request:
-
-{
-    "symptoms": [
-        "fever",
-        "cough",
-        "headache"
-    ]
-}
-
-FastAPI sends the data to the ML model.
-
-Then returns:
-
-{
-    "prediction": "Flu",
-    "confidence": 0.82
-}
-
-The frontend displays the result.
-
-🟢 Phase 7 — MySQL
-
-We'll create:
-
-healthcare_db
-
-Then connect FastAPI → MySQL.
-
-We'll save:
-
-User
+Name
+Age
+Gender
 Symptoms
-Prediction
-Confidence
-Date
-🟢 Phase 8 — Generative AI
+Additional information
 
-We'll integrate the free AI service.
+Then JavaScript sends the data to:
+
+POST /assess
+Phase 5 — Generative AI Integration
 
 Create:
 
+services/ai_service.py
+
+The service will communicate with the selected free/pretrained AI model.
+
+We'll use environment variables for API credentials when the provider requires an API key.
+
+.env
+
+will contain the secret instead of putting it inside the source code.
+
+Phase 6 — AI Prompt Design
+
+Create:
+
+utils/prompts.py
+
+We'll design prompts that instruct the AI to:
+
+Provide general health information.
+Avoid claiming certainty.
+Avoid pretending to be a doctor.
+Mention when professional consultation is appropriate.
+Give clear, understandable responses.
+Avoid unsafe medical instructions.
+Phase 7 — AI Chatbot
+
+Create:
+
+chatbot.html
+chatbot.js
+
+Connect them to:
+
 POST /chat
 
-Flow:
+Then test conversations.
 
-Chatbot
-   ↓
-JavaScript
-   ↓
-FastAPI
-   ↓
-Generative AI API
-   ↓
-Response
-   ↓
-Chatbot
+Phase 8 — MySQL Integration
 
-We'll use an environment variable for the API key rather than putting the key directly inside Python code.
+Create:
 
-🟢 Phase 9 — Safety Features
+database/database.sql
+services/database_service.py
 
-Because this is healthcare-related, we'll add:
+Connect:
 
-Disclaimer
-This application is for educational purposes only.
-It does not provide a medical diagnosis.
-Please consult a qualified healthcare professional
-for medical advice.
+FastAPI → MySQL
 
-We'll also add a basic emergency warning when appropriate, rather than trying to have the model decide whether someone is medically safe.
+Test saving and retrieving assessment history.
 
-🟢 Phase 10 — Testing
+Phase 9 — History Page
 
-We'll test:
+Create:
 
-ML
-Correct symptoms
-Missing symptoms
-Multiple symptoms
-Invalid symptoms
-API
-/predict
-/chat
-/history
-Database
-Insert
-Retrieve
-Delete/update if needed
+history.html
+history.js
+
+Display:
+
+Date
+Symptoms
+AI assessment
+Phase 10 — Validation & Error Handling
+
+Handle:
+
+Empty symptoms
+Invalid age
+Very long input
+AI API failure
+Database failure
+Internet/API unavailable
+Invalid requests
+Phase 11 — UI Improvement
+
+Add:
+
+Responsive design
+Healthcare-themed interface
+Cards
+Navigation
+Loading indicators
+Error messages
+Chat bubbles
+Mobile compatibility
+Phase 12 — Testing
+
+We'll test the complete system.
+
 Frontend
-Desktop
-Mobile
-Empty form
-Invalid input
-API errors
-13. Final Features
-
-Your final project can have:
-
-⭐ Basic features
-Symptom input
-ML prediction
-Confidence score
-Result explanation
-FastAPI backend
-MySQL database
-⭐ Advanced features
-AI chatbot
-Diagnosis history
-Search/filter history
-Responsive UI
-API documentation
-Model evaluation
-Error handling
-Loading animation
-Dark/light mode
-14. What You Can Explain in Viva
-
-Your project will allow you to explain:
-
-Python
-Functions
-Modules
-File handling
-Virtual environments
-Machine Learning
-Dataset
-Features
-Labels
-Training/testing
-Random Forest
-Classification
-Accuracy
-Precision/Recall/F1
-Deep Learning / Generative AI
-
-If we include the chatbot:
-
-What is an LLM?
-What is Generative AI?
-What is a pretrained model?
-Why don't we train an LLM?
-API-based AI integration
+   ↓
 FastAPI
-REST API
-GET vs POST
-Request/response
-JSON
-API endpoints
-Automatic API documentation
+   ↓
+AI
+   ↓
 Database
-MySQL
-Tables
-Primary key
-Foreign key
-SQL queries
 
-This gives you a stronger CSE mini-project than making only an HTML symptom form.
+We'll also test failure cases.
 
-15. Estimated Development Order
+Phase 13 — Documentation
 
-We'll follow this exact order:
+Prepare:
 
-STEP 1
-Install Python + VS Code + MySQL
-        ↓
-STEP 2
-Create project + virtual environment
-        ↓
-STEP 3
-Install Python libraries
-        ↓
-STEP 4
-Prepare dataset
-        ↓
-STEP 5
-Train Random Forest
-        ↓
-STEP 6
-Evaluate + save model
-        ↓
-STEP 7
-Create FastAPI application
-        ↓
-STEP 8
-Create prediction API
-        ↓
-STEP 9
-Create frontend
-        ↓
-STEP 10
-Connect frontend + FastAPI
-        ↓
-STEP 11
-Create MySQL database
-        ↓
-STEP 12
-Save/retrieve history
-        ↓
-STEP 13
-Add Generative AI chatbot
-        ↓
-STEP 14
-Improve UI
-        ↓
-STEP 15
+Project report
+System architecture
+Database diagram
+API documentation
+Screenshots
+Testing results
+Limitations
+Future scope
+Phase 14 — College Presentation
+
+Prepare PPT sections:
+
+Introduction
+Problem Statement
+Objectives
+Existing System
+Proposed System
+Technologies Used
+System Architecture
+Modules
+AI Integration
+Database
+Screenshots
 Testing
-        ↓
-STEP 16
-PPT + Project Report + Viva
-🎓 Final project
+Advantages
+Limitations
+Future Scope
+Conclusion
+14. What We Are NOT Using
 
-At the end, you'll have a project that you can demonstrate like this:
+To keep the project zero-training, we have removed:
 
-"Our AI-Powered Healthcare Diagnosis Assistant uses a Random Forest machine-learning classifier to analyze user-selected symptoms and provide a possible condition with a confidence score. FastAPI serves as the backend REST API, MySQL stores diagnosis history, and a pretrained Generative AI model provides a conversational health-information assistant. The system is designed as an educational decision-support prototype and not as a replacement for professional medical diagnosis."
+❌ train_model.py
+❌ Random Forest
+❌ Scikit-learn
+❌ ML training
+❌ Training dataset
+❌ diagnosis_model.pkl
+❌ label_encoder.pkl
 
-Next, we'll start with Step 1 and set up the project on your Windows laptop. I can give you the exact folder creation commands, virtual-environment commands, and package installation commands, and then we'll verify that FastAPI is working before moving to the ML model.
+The Generative AI is already pretrained.
+
+Pretrained AI
+      ↓
+API
+      ↓
+Our FastAPI application
+15. Final Project Workflow
+                   USER
+                     │
+                     ▼
+              HOME PAGE
+                     │
+                     ▼
+            SYMPTOM ASSESSMENT
+                     │
+                     ▼
+              FASTAPI /assess
+                     │
+                     ▼
+               AI SERVICE
+                     │
+                     ▼
+          PRETRAINED AI MODEL
+                     │
+                     ▼
+             AI ASSESSMENT
+                     │
+             ┌───────┴───────┐
+             ▼               ▼
+          Display          MySQL
+           Result           History
+             │               │
+             └───────┬───────┘
+                     ▼
+                 CHATBOT
+                     │
+                     ▼
+             AI INFORMATION
+16. Final Project Features
+Essential Features
+
+✅ FastAPI backend
+✅ HTML/CSS/JavaScript frontend
+✅ Symptom assessment
+✅ Pretrained Generative AI
+✅ AI chatbot
+✅ MySQL database
+✅ Assessment history
+✅ Input validation
+✅ Error handling
+✅ Healthcare disclaimer
+
+Advanced Features We Can Add Later
+
+⭐ Voice input
+⭐ Text-to-speech
+⭐ Multiple-language support
+⭐ PDF assessment report
+⭐ Doctor/hospital information section
+⭐ Dark mode
+⭐ Admin dashboard
+⭐ Analytics dashboard
+
+We should first build the essential version, get it working, and then add advanced features if time permits.
+
+🎓 Final Project Description
+
+For your report, we can describe it as:
+
+AI-Powered Healthcare Diagnosis Assistant is a web-based educational healthcare assistance system that uses FastAPI as its backend and a pretrained Generative AI model to provide preliminary symptom-related information and conversational health assistance. The system allows users to enter symptoms, receive AI-generated health information, ask follow-up questions through a chatbot, and maintain assessment history using MySQL. The system does not train its own AI model and is not intended to provide a definitive medical diagnosis.
+
+This is now our updated master plan. The next step should be Phase 1: setting up Python, VS Code, MySQL, the project folder, virtual environment, and FastAPI.
+
+
+# Step 4 — Create a virtual environment
+
+## Run:
+ ```
+python -m venv venv
+```
+## Then activate it on Windows:
+```
+venv\Scripts\activate
+```
+## If successful, your terminal should start with something similar to:
+```
+(venv) PS C:\...\AI-Healthcare-Diagnosis-Assistant>
+```
