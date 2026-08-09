@@ -3,12 +3,21 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
 from config import APP_NAME
-from schemas.assessment import AssessmentRequest
-from services.ai_services import analyze_symptoms
-from ollama import chat
-from schemas.assessment import AssessmentRequest, ChatRequest
+
+from schemas.assessment import (
+    AssessmentRequest,
+    ChatRequest
+)
+
+from services.ai_services import (
+    analyze_symptoms,
+    chat_with_memory
+)
+
+
 
 CHAT_MODEL = "llama3.2:3b"
+
 
 app = FastAPI(
     title=APP_NAME,
@@ -26,10 +35,19 @@ app.mount(
 
 
 # Templates
-templates = Jinja2Templates(directory="templates")
+templates = Jinja2Templates(
+    directory="templates"
+)
 
 
-# Home page
+# Chatbot conversation memory
+conversation_history = []
+
+
+# ==========================================
+# HOME PAGE
+# ==========================================
+
 @app.get("/")
 async def home(request: Request):
 
@@ -40,7 +58,10 @@ async def home(request: Request):
     )
 
 
-# Health check
+# ==========================================
+# HEALTH CHECK
+# ==========================================
+
 @app.get("/health")
 async def health_check():
 
@@ -49,7 +70,10 @@ async def health_check():
     }
 
 
-# Symptom assessment
+# ==========================================
+# SYMPTOM ASSESSMENT
+# ==========================================
+
 @app.post("/assess")
 async def assess_symptoms(data: AssessmentRequest):
 
@@ -64,12 +88,14 @@ async def assess_symptoms(data: AssessmentRequest):
 
         return {
             "success": True,
+
             "patient": {
                 "name": data.name,
                 "age": data.age,
                 "gender": data.gender,
                 "symptoms": data.symptoms
             },
+
             "assessment": {
                 "status": "completed",
                 "message": ai_response
@@ -80,51 +106,45 @@ async def assess_symptoms(data: AssessmentRequest):
 
         return {
             "success": False,
+
             "assessment": {
                 "status": "error",
                 "message": "Unable to contact the local AI model."
             },
+
             "error": str(error)
         }
 
 
-
-
+# ==========================================
+# CHATBOT
+# ==========================================
 
 @app.post("/chat")
 async def chat_with_ai(data: ChatRequest):
 
     try:
-        response = chat(
-            model=CHAT_MODEL,
-            messages=[
-                {
-                    "role": "system",
-                    "content": """
-You are an educational healthcare assistant.
 
-Provide general health information in simple language.
+        # Add user's message
+        conversation_history.append({
+            "role": "user",
+            "content": data.message
+        })
 
-Rules:
-- Do not provide a confirmed medical diagnosis.
-- Do not prescribe medicines or dosages.
-- Do not pretend to be a doctor.
-- Explain when professional medical care may be needed.
-- Mention emergency warning signs when appropriate.
-- Do not invent medical information.
-- Keep answers clear and concise.
-"""
-                },
-                {
-                    "role": "user",
-                    "content": data.message
-                }
-            ]
+        # Send complete conversation to Ollama
+        ai_response = chat_with_memory(
+            conversation_history
         )
+
+        # Add AI response to conversation
+        conversation_history.append({
+            "role": "assistant",
+            "content": ai_response
+        })
 
         return {
             "success": True,
-            "message": response["message"]["content"]
+            "message": ai_response
         }
 
     except Exception as error:
@@ -134,3 +154,17 @@ Rules:
             "message": "Unable to connect to the AI assistant.",
             "error": str(error)
         }
+
+# ==========================================
+# RESET CHAT
+# ==========================================
+
+@app.post("/chat/reset")
+async def reset_chat():
+
+    conversation_history.clear()
+
+    return {
+        "success": True,
+        "message": "Conversation cleared."
+    }
