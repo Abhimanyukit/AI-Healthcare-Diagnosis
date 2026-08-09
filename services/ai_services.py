@@ -2,7 +2,7 @@ from ollama import chat
 
 
 MODEL_NAME = "llama3.2:3b"
-
+conversation_history = []
 
 SYSTEM_PROMPT = """
 You are an educational healthcare information assistant.
@@ -66,6 +66,24 @@ Do not prescribe medication.
                 "content": user_prompt
             }
         ]
+    )
+
+    return response["message"]["content"]
+
+def chat_with_memory(messages: list):
+
+    ollama_messages = [
+        {
+            "role": "system",
+            "content": SYSTEM_PROMPT
+        }
+    ]
+
+    ollama_messages.extend(messages)
+
+    response = chat(
+        model=MODEL_NAME,
+        messages=ollama_messages
     )
 
     return response["message"]["content"]
